@@ -10,11 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as DemoGradientRouteImport } from './routes/demo.gradient'
 import { Route as PublicationSlugRouteImport } from './routes/publication.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoGradientRoute = DemoGradientRouteImport.update({
+  id: '/demo/gradient',
+  path: '/demo/gradient',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PublicationSlugRoute = PublicationSlugRouteImport.update({
@@ -25,27 +37,35 @@ const PublicationSlugRoute = PublicationSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/demo/gradient': typeof DemoGradientRoute
   '/publication/$slug': typeof PublicationSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/demo/gradient': typeof DemoGradientRoute
   '/publication/$slug': typeof PublicationSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/demo/gradient': typeof DemoGradientRoute
   '/publication/$slug': typeof PublicationSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/publication/$slug'
+  fullPaths: '/' | '/admin' | '/demo/gradient' | '/publication/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/publication/$slug'
-  id: '__root__' | '/' | '/publication/$slug'
+  to: '/' | '/admin' | '/demo/gradient' | '/publication/$slug'
+  id: '__root__' | '/' | '/admin' | '/demo/gradient' | '/publication/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
+  DemoGradientRoute: typeof DemoGradientRoute
   PublicationSlugRoute: typeof PublicationSlugRoute
 }
 
@@ -56,6 +76,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo/gradient': {
+      id: '/demo/gradient'
+      path: '/demo/gradient'
+      fullPath: '/demo/gradient'
+      preLoaderRoute: typeof DemoGradientRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/publication/$slug': {
@@ -70,6 +104,8 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
+  DemoGradientRoute: DemoGradientRoute,
   PublicationSlugRoute: PublicationSlugRoute,
 }
 export const routeTree = rootRouteImport

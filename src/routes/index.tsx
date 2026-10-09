@@ -4,10 +4,10 @@ import { Experience } from "@/components/Experience";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "KNOTLINE — Maritime Stories, Intelligence & Publications" },
-      { name: "description", content: "Explore maritime newsletters, reports and whitepapers as immersive digital publications." },
-      { property: "og:title", content: "KNOTLINE — Maritime Publication Archive" },
-      { property: "og:description", content: "Explore maritime newsletters, reports and whitepapers as immersive digital publications." },
+      { title: "KNOTLINE — 21knots Presents" },
+      { name: "description", content: "Explore the latest updates, achievements, innovations, and voices from across our organization in a beautifully crafted digital experience." },
+      { property: "og:title", content: "KNOTLINE — 21knots Presents" },
+      { property: "og:description", content: "Explore the latest updates, achievements, innovations, and voices from across our organization in a beautifully crafted digital experience." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

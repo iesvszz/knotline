@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Publication } from "@/lib/publications";
 import { buildPages, pagesToSheetTextures } from "@/lib/pageTextures";
+import { renderPdfToCanvases } from "@/lib/pdf-renderer";
 import { playPageTurn, SOUND_KEY } from "@/lib/sound";
 
 const PW = 1.4;
@@ -90,14 +91,18 @@ function Book({ sheets, current, ended }: { sheets: Sheet[]; current: number; en
       {sheets.map((s, i) => (
         <PageSheet key={i} index={i} sheet={s} total={S} current={current} />
       ))}
-      <mesh position={[PW / 2, 0, rightD / 2]}>
-        <boxGeometry args={[PW * 0.995, PH * 0.995, rightD]} />
-        <meshStandardMaterial color="#e9e3d6" roughness={1} />
-      </mesh>
-      <mesh position={[-PW / 2, 0, leftD / 2]}>
-        <boxGeometry args={[PW * 0.995, PH * 0.995, leftD]} />
-        <meshStandardMaterial color="#e9e3d6" roughness={1} />
-      </mesh>
+      {current < S && (
+        <mesh position={[PW / 2, 0, rightD / 2]}>
+          <boxGeometry args={[PW * 0.995, PH * 0.995, rightD]} />
+          <meshStandardMaterial color="#e9e3d6" roughness={1} />
+        </mesh>
+      )}
+      {current > 0 && (
+        <mesh position={[-PW / 2, 0, leftD / 2]}>
+          <boxGeometry args={[PW * 0.995, PH * 0.995, leftD]} />
+          <meshStandardMaterial color="#e9e3d6" roughness={1} />
+        </mesh>
+      )}
       <mesh position={[0, 0, -0.01]}>
         <boxGeometry args={[0.04, PH * 1.01, 0.02]} />
         <meshStandardMaterial color="#14181e" roughness={0.6} />
@@ -108,6 +113,8 @@ function Book({ sheets, current, ended }: { sheets: Sheet[]; current: number; en
 
 export default function Reader3D({ pub, onExit }: { pub: Publication; onExit: () => void }) {
   const [sheets, setSheets] = useState<Sheet[] | null>(null);
+  const [pageCount, setPageCount] = useState(pub.pageCount);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [current, setCurrent] = useState(0);
   const [sound, setSound] = useState(true);
   const [showEnd, setShowEnd] = useState(false);
@@ -117,18 +124,25 @@ export default function Reader3D({ pub, onExit }: { pub: Publication; onExit: ()
 
   useEffect(() => {
     setSound(localStorage.getItem(SOUND_KEY) !== "off");
+    setSheets(null);
+    setPageCount(pub.pageCount);
+    setLoadError(null);
     let alive = true;
-    document.fonts.ready.then(() => buildPages(pub)).then((pages) => {
-      if (alive) setSheets(pagesToSheetTextures(pages));
-    });
+    const pagesPromise = pub.pdfUrl
+      ? renderPdfToCanvases(pub.pdfUrl)
+      : document.fonts.ready.then(() => buildPages(pub));
+    pagesPromise
+      .then((pages) => {
+        if (!alive) return;
+        setPageCount(pages.length);
+        setSheets(pagesToSheetTextures(pages));
+      })
+      .catch((error: unknown) => {
+        console.error("Failed to load publication pages", error);
+        if (alive) setLoadError("This publication could not be loaded. Check that its PDF is valid and try again.");
+      });
     return () => { alive = false; };
   }, [pub]);
-
-  useEffect(() => {
-    if (!sheets) return;
-    const t = setTimeout(() => setCurrent(1), 1500);
-    return () => clearTimeout(t);
-  }, [sheets]);
 
   const go = useCallback(
     (d: number) => {
@@ -168,11 +182,11 @@ export default function Reader3D({ pub, onExit }: { pub: Publication; onExit: ()
     });
   };
 
-  const pageLabel = Math.min(Math.max(1, current * 2), pub.pageCount);
+  const pageLabel = Math.min(Math.max(1, current * 2), pageCount);
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-background touch-none select-none"
+      className="reader-mode fixed inset-0 z-50 bg-background touch-none select-none"
       onWheel={(e) => {
         const now = Date.now();
         if (now - lastWheel.current < 700 || Math.abs(e.deltaY) < 8) return;
@@ -189,7 +203,6 @@ export default function Reader3D({ pub, onExit }: { pub: Publication; onExit: ()
         else go(e.clientX > window.innerWidth / 2 ? 1 : -1);
       }}
     >
-      <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse 50% 45% at 50% 45%, oklch(0.22 0.02 250 / 0.6), transparent 70%)" }} />
       {sheets ? (
         <Canvas shadows dpr={[1, 2]} camera={{ position: [0, 0, 6], fov: 35 }} gl={{ antialias: true }}>
           <ambientLight intensity={0.55} />
@@ -198,33 +211,31 @@ export default function Reader3D({ pub, onExit }: { pub: Publication; onExit: ()
           <Book sheets={sheets} current={current} ended={current === S} />
         </Canvas>
       ) : (
-        <div className="absolute inset-0 flex items-center justify-center eyebrow animate-pulse">Preparing publication</div>
+        <div role={loadError ? "alert" : "status"} className="absolute inset-0 flex items-center justify-center px-6 text-center eyebrow">
+          {loadError ?? "Preparing publication"}
+        </div>
       )}
 
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-6 md:p-8">
-        <button onClick={onExit} className="pointer-events-auto font-display text-sm font-semibold tracking-[0.4em]">
+        <button onClick={onExit} className="reader-control pointer-events-auto font-display text-sm font-semibold tracking-[0.4em]">
           KNOTLINE
         </button>
-        <div className="text-right">
-          <p className="font-serif italic text-base md:text-lg">{pub.title}</p>
-          <p className="eyebrow mt-1">{pub.edition} · {pub.date}</p>
-        </div>
       </header>
 
       <footer className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between p-6 md:p-8">
-        <div className="pointer-events-auto flex items-center gap-6">
-          <button onClick={onExit} className="btn-ghost-lux">← Archive</button>
-          <button onClick={toggleSound} className="btn-ghost-lux" aria-label="Toggle page sound">
+        <div className="pointer-events-auto flex items-center gap-2">
+          <button onClick={onExit} className="reader-control">← Archive</button>
+          <button onClick={toggleSound} className="reader-control" aria-label="Toggle page sound">
             {sound ? "Sound On" : "Sound Off"}
           </button>
         </div>
-        <div className="flex items-center gap-5">
-          <div className="pointer-events-auto flex gap-2 md:hidden">
-            <button onClick={() => go(-1)} className="btn-ghost-lux px-2" aria-label="Previous page">←</button>
-            <button onClick={() => go(1)} className="btn-ghost-lux px-2" aria-label="Next page">→</button>
+        <div className="flex items-center gap-4">
+          <div className="pointer-events-auto flex gap-1 md:hidden">
+            <button onClick={() => go(-1)} className="reader-control px-3" aria-label="Previous page">←</button>
+            <button onClick={() => go(1)} className="reader-control px-3" aria-label="Next page">→</button>
           </div>
           <p className="font-display text-sm tabular-nums tracking-widest">
-            {pageLabel} <span className="text-muted-foreground">/ {pub.pageCount}</span>
+            {pageLabel} <span className="text-muted-foreground">/ {pageCount}</span>
           </p>
         </div>
       </footer>
@@ -236,13 +247,12 @@ export default function Reader3D({ pub, onExit }: { pub: Publication; onExit: ()
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-0 flex flex-col items-center justify-center gap-8 bg-background/70 backdrop-blur-sm"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-8 bg-background"
           >
-            <p className="eyebrow">{pub.title}</p>
-            <h2 className="font-display text-3xl md:text-5xl font-light tracking-[0.25em] text-center">END OF PUBLICATION</h2>
+            <h2 className="font-display text-3xl md:text-5xl font-light tracking-[0.25em] text-center">Thank you</h2>
             <div className="flex flex-wrap items-center justify-center gap-4">
-              <button className="btn-lux" onClick={() => setCurrent(0)}>Read Again</button>
-              <button className="btn-ghost-lux px-6" onClick={onExit}>Back To Archive</button>
+              <button className="reader-control" onClick={() => setCurrent(0)}>Read Again</button>
+              <button className="reader-control" onClick={onExit}>Back To Archive</button>
             </div>
           </motion.div>
         )}

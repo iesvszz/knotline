@@ -5,12 +5,14 @@ import Lenis from "lenis";
 import { ImageTrail } from "./ImageTrail";
 import { Bookshelf } from "./Bookshelf";
 import { BookCover } from "./BookCover";
+import ExploreButton from "./ui/explore-button";
 import { publications, getPublication, type Publication } from "@/lib/publications";
 
 const Reader3D = lazy(() => import("./Reader3D"));
 const EASE = [0.22, 1, 0.36, 1] as const;
+const featuredPublications = publications.slice(0, 1);
 
-type Phase = "hero" | "leaving" | "archive" | "focus" | "opening" | "reader";
+type Phase = "hero" | "leaving" | "archive" | "opening" | "reader";
 let resumeArchive = false;
 
 export function Experience({ initialSlug }: { initialSlug?: string }) {
@@ -27,12 +29,11 @@ export function Experience({ initialSlug }: { initialSlug?: string }) {
   }, [initialSlug]);
 
   useEffect(() => {
-    if (phase !== "archive" && phase !== "focus") return;
+    if (phase !== "archive") return;
     const lenis = new Lenis({ lerp: 0.085 });
     let raf = 0;
     const loop = (t: number) => { lenis.raf(t); raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop);
-    if (phase === "focus") lenis.stop();
     return () => { cancelAnimationFrame(raf); lenis.destroy(); };
   }, [phase]);
 
@@ -41,12 +42,12 @@ export function Experience({ initialSlug }: { initialSlug?: string }) {
     setTimeout(() => setPhase("archive"), 1700);
   };
 
-  const readIssue = () => {
-    if (!picked) return;
+  const openIssue = (pub: Publication, rect: DOMRect) => {
+    setPicked({ pub, rect });
     setPhase("opening");
     setTimeout(() => {
       setPhase("reader");
-      navigate({ to: "/publication/$slug", params: { slug: picked.pub.slug }, replace: false });
+      navigate({ to: "/publication/$slug", params: { slug: pub.slug }, replace: false });
     }, 1400);
   };
 
@@ -70,19 +71,20 @@ export function Experience({ initialSlug }: { initialSlug?: string }) {
           <ImageTrail slow={phase === "leaving"} />
           <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse at center, transparent 30%, var(--background) 95%)" }} />
           <motion.div
-            className="pointer-events-none relative z-10 flex h-full flex-col items-center justify-center px-6 text-center"
+            className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center"
             animate={phase === "leaving" ? { opacity: 0, y: -30, filter: "blur(8px)" } : { opacity: 1, y: 0, filter: "blur(0px)" }}
             initial={{ opacity: 0, y: 20 }}
             transition={{ duration: 1, ease: EASE }}
           >
-            <p className="eyebrow mb-8">Maritime Stories, Intelligence & Publications</p>
+            <p className="eyebrow mb-8">21knots Presents</p>
             <h1 className="font-display text-[18vw] font-semibold leading-none tracking-[0.06em] md:text-[11rem]">KNOTLINE</h1>
-            <p className="mt-8 max-w-md text-base text-muted-foreground md:text-lg">
-              Explore our latest insights through immersive digital publications.
+            <p className="mt-8 max-w-xl text-center text-base text-muted-foreground md:text-lg">
+              <span className="block">Explore the latest updates, achievements, innovations, and voices</span>
+              <span className="block">from across our organization in a beautifully crafted digital experience.</span>
             </p>
-            <button onClick={explore} className="btn-lux pointer-events-auto mt-12">
-              Explore Archive <span aria-hidden>→</span>
-            </button>
+            <div className="mt-12">
+              <ExploreButton onClick={explore} />
+            </div>
           </motion.div>
           <motion.div
             className="pointer-events-none absolute inset-0 z-20 bg-background"
@@ -99,26 +101,25 @@ export function Experience({ initialSlug }: { initialSlug?: string }) {
           animate={{
             opacity: phase === "opening" ? 0 : 1,
             scale: phase === "opening" ? 1.08 : 1,
-            filter: phase === "focus" || phase === "opening" ? "blur(6px)" : "blur(0px)",
+            filter: phase === "opening" ? "blur(6px)" : "blur(0px)",
           }}
           transition={{ duration: 1.1, ease: EASE }}
-          className="relative mx-auto max-w-6xl px-0 pb-40 pt-28 md:px-6"
+          className="relative mx-auto flex min-h-screen max-w-6xl flex-col justify-center px-0 py-16 md:px-6"
         >
-          <header className="mb-24 flex flex-col items-center px-6 text-center">
+          <header className="mb-2 flex flex-col items-center px-6 text-center">
             <button onClick={() => setPhase("hero")} className="font-display text-sm font-semibold tracking-[0.45em]">KNOTLINE</button>
-            <p className="eyebrow mt-16">The Archive · {publications.length} Publications</p>
-            <h2 className="mt-6 max-w-2xl font-serif text-4xl italic leading-tight md:text-6xl">A library of the sea, bound in editions.</h2>
+            <h2 className="mt-10 max-w-2xl font-serif text-3xl italic leading-tight md:text-4xl">This month, Knotline is here!</h2>
           </header>
           <Bookshelf
-            pubs={publications}
-            hiddenSlug={phase === "focus" || phase === "opening" ? picked?.pub.slug : undefined}
-            onPick={(pub, rect) => { setPicked({ pub, rect }); setPhase("focus"); }}
+            pubs={featuredPublications}
+            hiddenSlug={phase === "opening" ? picked?.pub.slug : undefined}
+            onPick={openIssue}
           />
         </motion.main>
       )}
 
       <AnimatePresence>
-        {picked && (phase === "focus" || phase === "opening") && (
+        {picked && phase === "opening" && (
           <motion.div
             key="focus"
             className="fixed inset-0 z-40 flex flex-col items-center justify-center"
@@ -126,20 +127,8 @@ export function Experience({ initialSlug }: { initialSlug?: string }) {
             animate={{ backgroundColor: phase === "opening" ? "oklch(0.105 0 0 / 1)" : "oklch(0.105 0 0 / 0.55)" }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.9, ease: EASE }}
-            onClick={(e) => { if (e.target === e.currentTarget && phase === "focus") setPhase("archive"); }}
           >
             <FocusBook pub={picked.pub} rect={picked.rect} opening={phase === "opening"} />
-            <motion.div
-              className="mt-12 flex flex-col items-center gap-4 text-center"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: phase === "opening" ? 0 : 1, y: 0 }}
-              transition={{ duration: 0.7, ease: EASE, delay: phase === "opening" ? 0 : 1.1 }}
-            >
-              <p className="eyebrow">{picked.pub.edition} · {picked.pub.date}</p>
-              <p className="max-w-xs text-sm text-muted-foreground">{picked.pub.description}</p>
-              <button className="btn-lux mt-2" onClick={readIssue}>Read Issue</button>
-              <button className="btn-ghost-lux mt-1" onClick={() => setPhase("archive")}>Close</button>
-            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

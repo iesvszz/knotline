@@ -73,30 +73,30 @@ export async function buildPages(pub: Publication) {
       g.addColorStop(0.6, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.9)");
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = "#fff";
-      ctx.font = "600 34px Geist, Inter, sans-serif";
+      ctx.font = "600 34px 'DM Sans', sans-serif";
       ctx.letterSpacing = "14px";
       ctx.fillText("KNOTLINE", 56, 90);
       ctx.letterSpacing = "4px";
-      ctx.font = "500 18px Inter, sans-serif";
+      ctx.font = "500 18px 'DM Sans', sans-serif";
       ctx.fillText(`${pub.edition.toUpperCase()}  ·  ${pub.date.toUpperCase()}`, 56, 128);
       ctx.letterSpacing = "0px";
-      ctx.font = "italic 400 78px 'Playfair Display', serif";
+      ctx.font = "italic 400 78px 'DM Sans', sans-serif";
       const y = wrap(ctx, pub.title, 56, H - 230, W - 112, 84, H);
-      ctx.font = "400 22px Inter, sans-serif";
+      ctx.font = "400 22px 'DM Sans', sans-serif";
       ctx.fillStyle = "rgba(255,255,255,0.75)";
       wrap(ctx, pub.description, 56, Math.min(y + 4, H - 60), W - 160, 30, H);
     } else if (p === total - 1 || p === 1 || p === total - 2) {
       ctx.fillStyle = p === total - 1 ? "#0b0d10" : "#101317";
       ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = "rgba(255,255,255,0.85)";
-      ctx.font = "600 26px Geist, Inter, sans-serif";
+      ctx.font = "600 26px 'DM Sans', sans-serif";
       ctx.letterSpacing = "12px";
       ctx.textAlign = "center";
       ctx.fillText("KNOTLINE", W / 2, H / 2);
       ctx.letterSpacing = "4px";
-      ctx.font = "400 14px Inter, sans-serif";
+      ctx.font = "400 14px 'DM Sans', sans-serif";
       ctx.fillStyle = "rgba(255,255,255,0.4)";
-      ctx.fillText("MARITIME STORIES, INTELLIGENCE & PUBLICATIONS", W / 2, H / 2 + 40);
+      ctx.fillText("21KNOTS PRESENTS", W / 2, H / 2 + 40);
       ctx.textAlign = "left";
       ctx.letterSpacing = "0px";
     } else {
@@ -107,7 +107,7 @@ export async function buildPages(pub: Publication) {
       inner.addColorStop(0, "rgba(0,0,0,0.12)"); inner.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = inner; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = "#1a1a1a";
-      ctx.font = "500 13px Inter, sans-serif";
+      ctx.font = "500 13px 'DM Sans', sans-serif";
       ctx.letterSpacing = "4px";
       ctx.fillText(`KNOTLINE — ${pub.title.toUpperCase()}`, 60, 64);
       ctx.letterSpacing = "0px";
@@ -120,14 +120,14 @@ export async function buildPages(pub: Publication) {
         y = 600;
       }
       ctx.fillStyle = "#0E5BA8";
-      ctx.font = "600 13px Inter, sans-serif";
+      ctx.font = "600 13px 'DM Sans', sans-serif";
       ctx.letterSpacing = "3px";
       ctx.fillText(`SECTION ${String(Math.floor((p - 2) / 4) + 1).padStart(2, "0")}`, 60, y);
       ctx.letterSpacing = "0px";
       ctx.fillStyle = "#111";
-      ctx.font = "italic 400 48px 'Playfair Display', serif";
+      ctx.font = "italic 400 48px 'DM Sans', sans-serif";
       y = wrap(ctx, section, 60, y + 56, W - 120, 54, H);
-      ctx.font = "400 17px Georgia, serif";
+      ctx.font = "400 17px 'DM Sans', sans-serif";
       ctx.fillStyle = "#333";
       const colW = (W - 120 - 30) / 2;
       const startY = y + 14;
@@ -136,7 +136,7 @@ export async function buildPages(pub: Publication) {
       wrap(ctx, text.slice(p * 13 % 200, half), 60, startY, colW, 26, H - 110);
       wrap(ctx, text.slice(half), 60 + colW + 30, startY, colW, 26, H - 110);
       ctx.fillStyle = "#888";
-      ctx.font = "500 13px Inter, sans-serif";
+      ctx.font = "500 13px 'DM Sans', sans-serif";
       ctx.textAlign = p % 2 ? "left" : "right";
       ctx.fillText(String(p), p % 2 ? 60 : W - 60, H - 50);
       ctx.textAlign = "left";

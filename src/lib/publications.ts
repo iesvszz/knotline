@@ -14,10 +14,11 @@ export type Publication = {
   cover: string;
   pageCount: number;
   sections: string[];
+  pdfUrl?: string;
 };
 
 export const publications: Publication[] = [
-  { slug: "hull-performance-2-0", title: "Hull Performance 2.0", description: "Fouling, friction and the new economics of clean hulls.", date: "Sep 2026", edition: "No. 24", cover: t4, pageCount: 24, sections: ["Friction as a Fuel Line", "Inside the Dry Dock", "Data From 400 Hulls", "The Coating Question"] },
+  { slug: "hull-performance-2-0", title: "Knotline", description: "The latest stories and perspectives from across the maritime industry.", date: "Sep 2026", edition: "Current Issue", cover: "/current-issue-cover.jpg", pageCount: 24, sections: ["Friction as a Fuel Line", "Inside the Dry Dock", "Data From 400 Hulls", "The Coating Question"], pdfUrl: "/current-issue.pdf" },
   { slug: "tanker-markets-q3", title: "Tanker Markets Q3", description: "Freight, fleet and the long voyage of crude.", date: "Aug 2026", edition: "No. 23", cover: t1, pageCount: 20, sections: ["Rates at Dusk", "Shadow Fleets", "Ton-Mile Arithmetic", "Outlook"] },
   { slug: "ports-after-dark", title: "Ports After Dark", description: "Automation, labour and the 24-hour terminal.", date: "Jul 2026", edition: "No. 22", cover: t2, pageCount: 22, sections: ["The Night Shift", "Cranes That Think", "Berth Windows", "Congestion Maps"] },
   { slug: "north-sea-offshore", title: "North Sea Offshore", description: "Decommissioning, wind and what remains.", date: "Jun 2026", edition: "No. 21", cover: t3, pageCount: 20, sections: ["Fog Lines", "Steel Afterlives", "Wind Over Water", "Field Notes"] },
