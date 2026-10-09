@@ -47,7 +47,7 @@ export function Experience({ initialSlug }: { initialSlug?: string }) {
     setPhase("opening");
     setTimeout(() => {
       setPhase("reader");
-      navigate({ to: "/publication/$slug", params: { slug: pub.slug }, replace: false });
+      navigate({ to: "/Knotline/KnotlineBook", replace: false });
     }, 1400);
   };
 

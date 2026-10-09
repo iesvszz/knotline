@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as KnotlineKnotlineBookRouteImport } from './routes/Knotline.KnotlineBook'
 import { Route as DemoGradientRouteImport } from './routes/demo.gradient'
 import { Route as PublicationSlugRouteImport } from './routes/publication.$slug'
 
@@ -22,6 +23,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KnotlineKnotlineBookRoute = KnotlineKnotlineBookRouteImport.update({
+  id: '/Knotline/KnotlineBook',
+  path: '/Knotline/KnotlineBook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemoGradientRoute = DemoGradientRouteImport.update({
@@ -38,12 +44,14 @@ const PublicationSlugRoute = PublicationSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/Knotline/KnotlineBook': typeof KnotlineKnotlineBookRoute
   '/demo/gradient': typeof DemoGradientRoute
   '/publication/$slug': typeof PublicationSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/Knotline/KnotlineBook': typeof KnotlineKnotlineBookRoute
   '/demo/gradient': typeof DemoGradientRoute
   '/publication/$slug': typeof PublicationSlugRoute
 }
@@ -51,20 +59,38 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/Knotline/KnotlineBook': typeof KnotlineKnotlineBookRoute
   '/demo/gradient': typeof DemoGradientRoute
   '/publication/$slug': typeof PublicationSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/demo/gradient' | '/publication/$slug'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/Knotline/KnotlineBook'
+    | '/demo/gradient'
+    | '/publication/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/demo/gradient' | '/publication/$slug'
-  id: '__root__' | '/' | '/admin' | '/demo/gradient' | '/publication/$slug'
+  to:
+    | '/'
+    | '/admin'
+    | '/Knotline/KnotlineBook'
+    | '/demo/gradient'
+    | '/publication/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/Knotline/KnotlineBook'
+    | '/demo/gradient'
+    | '/publication/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  KnotlineKnotlineBookRoute: typeof KnotlineKnotlineBookRoute
   DemoGradientRoute: typeof DemoGradientRoute
   PublicationSlugRoute: typeof PublicationSlugRoute
 }
@@ -83,6 +109,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/Knotline/KnotlineBook': {
+      id: '/Knotline/KnotlineBook'
+      path: '/Knotline/KnotlineBook'
+      fullPath: '/Knotline/KnotlineBook'
+      preLoaderRoute: typeof KnotlineKnotlineBookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demo/gradient': {
@@ -105,6 +138,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  KnotlineKnotlineBookRoute: KnotlineKnotlineBookRoute,
   DemoGradientRoute: DemoGradientRoute,
   PublicationSlugRoute: PublicationSlugRoute,
 }
