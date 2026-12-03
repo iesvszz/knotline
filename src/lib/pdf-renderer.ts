@@ -17,9 +17,29 @@ async function getPdfjs(): Promise<typeof PdfjsLib> {
   return m;
 }
 
+// Bytes fetched ahead of time (e.g. while the envelope is being opened), keyed by URL.
+const prefetched = new Map<string, Promise<ArrayBuffer>>();
+
+/** Start downloading a PDF without rendering it. Safe to call repeatedly. */
+export function prefetchPdf(pdfUrl: string): Promise<ArrayBuffer> {
+  let pending = prefetched.get(pdfUrl);
+  if (!pending) {
+    pending = fetch(pdfUrl).then((r) => {
+      if (!r.ok) throw new Error(`PDF request failed (${r.status})`);
+      return r.arrayBuffer();
+    });
+    pending.catch(() => prefetched.delete(pdfUrl));
+    prefetched.set(pdfUrl, pending);
+  }
+  return pending;
+}
+
 export async function renderPdfToCanvases(pdfUrl: string): Promise<HTMLCanvasElement[]> {
   const pdfjsLib = await getPdfjs();
-  const loadingTask = pdfjsLib.getDocument({ url: pdfUrl });
+  const cached = prefetched.get(pdfUrl);
+  const bytes = cached ? await cached.catch(() => null) : null;
+  // pdf.js transfers the buffer to its worker, so hand it a copy and keep ours reusable.
+  const loadingTask = pdfjsLib.getDocument(bytes ? { data: new Uint8Array(bytes.slice(0)) } : { url: pdfUrl });
   const pdf = await loadingTask.promise;
   const canvases: HTMLCanvasElement[] = [];
 

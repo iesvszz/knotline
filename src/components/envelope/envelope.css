@@ -1,0 +1,447 @@
+/* Envelope reveal — stationery adapted from the authored "unwrap" opening. */
+.li-opening,
+.li-opening *,
+.li-opening *::before,
+.li-opening *::after {
+  box-sizing: border-box;
+}
+.li-opening {
+  --li-paper-texture: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNDAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgMjQwIDI0MCI+PGZpbHRlciBpZD0iZ3JhaW4iIHg9IjAiIHk9IjAiIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIuODIgLjQ1IiBudW1PY3RhdmVzPSIzIiBzdGl0Y2hUaWxlcz0ic3RpdGNoIi8+PGZlQ29sb3JNYXRyaXggdHlwZT0ic2F0dXJhdGUiIHZhbHVlcz0iMCIvPjxmZUNvbXBvbmVudFRyYW5zZmVyPjxmZUZ1bmNSIHR5cGU9ImxpbmVhciIgc2xvcGU9Ii4yIiBpbnRlcmNlcHQ9Ii43OSIvPjxmZUZ1bmNHIHR5cGU9ImxpbmVhciIgc2xvcGU9Ii4yIiBpbnRlcmNlcHQ9Ii43OSIvPjxmZUZ1bmNCIHR5cGU9ImxpbmVhciIgc2xvcGU9Ii4yIiBpbnRlcmNlcHQ9Ii43OSIvPjwvZmVDb21wb25lbnRUcmFuc2Zlcj48L2ZpbHRlcj48cGF0aCBmaWxsPSIjZjlmN2VmIiBkPSJNMCAwaDI0MHYyNDBIMHoiLz48cGF0aCBmaWx0ZXI9InVybCgjZ3JhaW4pIiBvcGFjaXR5PSIuNiIgZD0iTTAgMGgyNDB2MjQwSDB6Ii8+PC9zdmc+Cg==");
+  --li-stage-center: #23211e;
+  --li-stage-edge: var(--background, #1b1b19);
+  position: relative;
+  /* Same scroll pacing as the authored piece, ending once the issue has settled. */
+  height: 456svh;
+  font-family: var(--font-display, "DM Sans", sans-serif);
+  font-size: 16px;
+  line-height: normal;
+  text-align: left;
+  color: #e9e2d5;
+  font-weight: 400;
+}
+.li-opening button {
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.li-stage {
+  height: 100svh;
+  min-height: 480px;
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+  isolation: isolate;
+  perspective: 1600px;
+  background: radial-gradient(
+    ellipse at 50% 46%,
+    var(--li-stage-center) 0%,
+    var(--li-stage-edge) 70%
+  );
+}
+
+/* Header ---------------------------------------------------------------- */
+.li-stage-heading {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2.25rem 1.5rem 0;
+  text-align: center;
+  pointer-events: none;
+}
+.li-stage-heading > * {
+  pointer-events: auto;
+}
+.li-wordmark {
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.875rem !important;
+  font-weight: 600;
+  letter-spacing: 0.45em;
+}
+.li-stage-title {
+  margin: 1.75rem 0 0;
+  font-size: clamp(1.6rem, 3.4vw, 2.25rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.15;
+  will-change: opacity;
+}
+
+/* Envelope -------------------------------------------------------------- */
+.li-envelope {
+  position: absolute;
+  width: 680px;
+  height: 440px;
+  left: 50%;
+  top: 56%;
+  transform: translate(-50%, -50%);
+  transform-origin: center;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+.li-paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--li-paper-texture);
+  background-size: 240px 240px;
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.li-back {
+  z-index: 1;
+  filter: drop-shadow(0 1px 1px #0000004d) drop-shadow(4px 10px 14px #00000040);
+}
+.li-envelope-paper {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, #e4ddca, #d8cdb6 100%);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1px 1px #fff9e6,
+    inset 0 -1px 2px #93816944;
+}
+.li-liner {
+  position: absolute;
+  inset: 5px 5px 1px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 3px, #1d3d7012 3px 4px),
+    linear-gradient(120deg, #1f3f78, #2b5aa6 64%, #1a3567);
+  border-radius: 2px;
+  box-shadow: inset 0 4px 7px #0a142833;
+}
+.li-mouth {
+  height: 3px;
+  position: absolute;
+  top: 1px;
+  left: 3px;
+  right: 3px;
+  background: linear-gradient(#998d7170, #e8dfc9);
+  border-radius: 2px;
+}
+.li-flap-layer {
+  z-index: 6;
+  perspective: 1300px;
+  filter: drop-shadow(0 3px 2px #71624523);
+}
+.li-flap {
+  width: 680px;
+  height: 275px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transform: rotateX(0deg);
+}
+.li-flap-face {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 53% 96%, 51% 98.3%, 49% 98.3%, 47% 96%);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.li-flap-front {
+  background: #f4f0e5;
+  border-top: 1px solid #fffdf4;
+}
+.li-flap-inside {
+  transform: rotateY(180deg);
+  background: linear-gradient(180deg, #1a3567, #2b5aa6 68%);
+  box-shadow: inset 0 2px 4px #0a142840;
+}
+.li-emboss {
+  position: absolute;
+  left: 50%;
+  top: 78px;
+  transform: translateX(-50%);
+  z-index: 1;
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #e8e1cf;
+  text-shadow:
+    0.6px 0.9px 0.6px #8e806699,
+    -0.5px -0.7px 0 #fffef7;
+  white-space: nowrap;
+}
+.li-front {
+  z-index: 4;
+  overflow: hidden;
+  border-radius: 3px;
+  filter: drop-shadow(0 1px 0.5px #604c2c17);
+}
+.li-side {
+  position: absolute;
+  inset: 0;
+}
+.li-left {
+  clip-path: polygon(0 0, 55% 60%, 0 100%);
+  background: linear-gradient(100deg, #e9e4d7, #ece7da);
+}
+.li-right {
+  clip-path: polygon(100% 0, 45% 60%, 100% 100%);
+  background: linear-gradient(260deg, #f1ece0, #ece7db);
+}
+.li-pocket {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    0 100%,
+    0 99%,
+    45.4% 49.5%,
+    47% 48%,
+    49% 47.2%,
+    51% 47.2%,
+    53% 48%,
+    54.6% 49.5%,
+    100% 99%,
+    100% 100%
+  );
+  background: #f1ecdf;
+  box-shadow: inset 0 -1px 0 #cfc6b5;
+}
+.li-pocket-shadow {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    0 100%,
+    0 97.5%,
+    45.4% 48%,
+    47% 46.5%,
+    49% 45.7%,
+    51% 45.7%,
+    53% 46.5%,
+    54.6% 48%,
+    100% 97.5%,
+    100% 100%
+  );
+  background: #85765b;
+  opacity: 0.07;
+}
+.li-seams {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.35;
+}
+.li-envelope-imprint {
+  position: absolute;
+  bottom: 34px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #a19379;
+  text-shadow: 0 1px #fdf6e5aa;
+}
+.li-table-shadow {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 640px;
+  height: 350px;
+  transform: translate(-50%, -50%);
+  background: #00000080;
+  border-radius: 35%;
+  filter: blur(28px);
+  z-index: 0;
+  will-change: transform, opacity;
+}
+
+/* The issue ------------------------------------------------------------- */
+.li-card {
+  position: absolute;
+  width: 400px;
+  height: 566px;
+  left: 50%;
+  top: 56%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  z-index: 2;
+  transform: translate(-50%, -50%) rotate(90deg);
+  transform-origin: 50% 50%;
+  will-change: transform;
+  background: #1a3567;
+  pointer-events: none;
+  cursor: default;
+  outline: none;
+}
+.li-card-inner {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 2px;
+  box-shadow:
+    0 2px 3px #00000033,
+    4px 12px 18px #00000033,
+    18px 34px 60px #00000055;
+  transition:
+    transform 450ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.li-card-inner img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.li-card-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    #ffffff1f 0%,
+    transparent 22%,
+    transparent 78%,
+    #00000038 100%
+  );
+  pointer-events: none;
+}
+.li-opening[data-complete="true"] .li-card {
+  pointer-events: auto;
+  cursor: pointer;
+  /* Settled: let the browser re-rasterize the cover crisply at its final size. */
+  will-change: auto;
+}
+.li-opening[data-complete="true"] .li-card:hover .li-card-inner,
+.li-opening[data-complete="true"] .li-card:focus-visible .li-card-inner {
+  transform: translateY(-8px);
+  box-shadow:
+    0 2px 3px #00000033,
+    6px 18px 26px #00000040,
+    24px 48px 80px #00000066;
+}
+.li-opening[data-complete="true"] .li-card:focus-visible .li-card-inner {
+  outline: 2px solid #f4f0e5;
+  outline-offset: 6px;
+}
+.li-opening[data-hidden="true"] .li-card {
+  visibility: hidden;
+}
+
+.li-ribbon-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 8;
+  pointer-events: none;
+}
+
+/* Footer ---------------------------------------------------------------- */
+.li-stage-footer {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 30px;
+  z-index: 12;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  color: #d6ccba;
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.li-scroll-cue {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.li-cue-line {
+  display: block;
+  position: relative;
+  width: 46px;
+  height: 1px;
+  background: #605848;
+  overflow: hidden;
+}
+.li-cue-line i {
+  position: absolute;
+  inset: 0;
+  background: #d0bea0;
+  transform: translateX(-100%);
+  animation: li-pulse 2.6s ease-in-out infinite;
+}
+.li-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+.li-opening .li-done-only {
+  display: none;
+}
+.li-opening[data-complete="true"] .li-scroll-cue,
+.li-opening[data-complete="true"] .li-reveal {
+  display: none;
+}
+.li-opening[data-complete="true"] .li-done-only {
+  display: inline-flex;
+}
+.li-opening[data-complete="true"] .li-stage-footer {
+  justify-content: center;
+}
+@keyframes li-pulse {
+  0%,
+  20% {
+    transform: translateX(-100%);
+  }
+  70%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+@media (max-width: 700px) {
+  .li-stage-heading {
+    padding-top: 1.5rem;
+  }
+  .li-stage-footer {
+    left: 20px;
+    right: 20px;
+    bottom: 22px;
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+  }
+  .li-scroll-cue {
+    gap: 10px;
+  }
+  .li-cue-line {
+    width: 25px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .li-opening {
+    height: auto;
+  }
+  .li-stage {
+    position: relative;
+  }
+  .li-envelope,
+  .li-table-shadow,
+  .li-scroll-cue,
+  .li-reveal,
+  .li-ribbon-canvas {
+    display: none !important;
+  }
+  .li-cue-line i {
+    animation: none;
+  }
+}
+.li-opening[data-li-ready="false"] .li-stage > * {
+  visibility: hidden;
+}

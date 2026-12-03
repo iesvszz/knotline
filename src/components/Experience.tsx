@@ -1,14 +1,16 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "@tanstack/react-router";
-import Lenis from "lenis";
 import { ImageTrail } from "./ImageTrail";
-import { Bookshelf } from "./Bookshelf";
 import { BookCover } from "./BookCover";
 import ExploreButton from "./ui/explore-button";
 import { publications, getPublication, type Publication } from "@/lib/publications";
 
-const Reader3D = lazy(() => import("./Reader3D"));
+const loadReader = () => import("./Reader3D");
+const Reader3D = lazy(loadReader);
+// WebGL ribbon + envelope: client-only, fetched while the hero is leaving.
+const loadEnvelope = () => import("./envelope/EnvelopeReveal");
+const EnvelopeReveal = lazy(loadEnvelope);
 const EASE = [0.22, 1, 0.36, 1] as const;
 const featuredPublications = publications.slice(0, 1);
 
@@ -18,6 +20,8 @@ let resumeArchive = false;
 export function Experience({ initialSlug }: { initialSlug?: string }) {
   const [phase, setPhase] = useState<Phase>(() => (resumeArchive ? "archive" : "hero"));
   const [picked, setPicked] = useState<{ pub: Publication; rect: DOMRect } | null>(null);
+  // Returning from the reader lands on the already-opened envelope.
+  const [resumeOpened, setResumeOpened] = useState(resumeArchive);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -28,16 +32,17 @@ export function Experience({ initialSlug }: { initialSlug?: string }) {
     }
   }, [initialSlug]);
 
+  // While the envelope is on screen, fetch the reader's code so opening the issue is instant.
   useEffect(() => {
     if (phase !== "archive") return;
-    const lenis = new Lenis({ lerp: 0.085 });
-    let raf = 0;
-    const loop = (t: number) => { lenis.raf(t); raf = requestAnimationFrame(loop); };
-    raf = requestAnimationFrame(loop);
-    return () => { cancelAnimationFrame(raf); lenis.destroy(); };
+    const t = window.setTimeout(() => void loadReader(), 1500);
+    return () => window.clearTimeout(t);
   }, [phase]);
 
   const explore = () => {
+    resumeArchive = false;
+    setResumeOpened(false);
+    void loadEnvelope();
     setPhase("leaving");
     setTimeout(() => setPhase("archive"), 1700);
   };
@@ -53,6 +58,7 @@ export function Experience({ initialSlug }: { initialSlug?: string }) {
 
   const exitReader = () => {
     resumeArchive = true;
+    setResumeOpened(true);
     setPhase("archive");
     setPicked(null);
     navigate({ to: "/" });
@@ -95,26 +101,23 @@ export function Experience({ initialSlug }: { initialSlug?: string }) {
         </motion.section>
       )}
 
-      {!showHero && phase !== "reader" && (
+      {!showHero && phase !== "reader" && featuredPublications[0] && (
+        // Opacity only: scaling/blurring this tall scroll section would shift the sticky stage.
         <motion.main
-          initial={{ opacity: 0, scale: 1.06 }}
-          animate={{
-            opacity: phase === "opening" ? 0 : 1,
-            scale: phase === "opening" ? 1.08 : 1,
-            filter: phase === "opening" ? "blur(6px)" : "blur(0px)",
-          }}
-          transition={{ duration: 1.1, ease: EASE }}
-          className="relative mx-auto flex min-h-screen max-w-6xl flex-col justify-center px-0 py-16 md:px-6"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: phase === "opening" ? 0 : 1 }}
+          transition={{ duration: phase === "opening" ? 1.1 : 1.2, ease: EASE }}
+          className="relative"
         >
-          <header className="mb-2 flex flex-col items-center px-6 text-center">
-            <button onClick={() => setPhase("hero")} className="font-display text-sm font-semibold tracking-[0.45em]">KNOTLINE</button>
-            <h2 className="mt-10 max-w-2xl font-serif text-3xl italic leading-tight md:text-4xl">This month, Knotline is here!</h2>
-          </header>
-          <Bookshelf
-            pubs={featuredPublications}
-            hiddenSlug={phase === "opening" ? picked?.pub.slug : undefined}
-            onPick={openIssue}
-          />
+          <Suspense fallback={<div className="h-screen bg-background" />}>
+            <EnvelopeReveal
+              pub={featuredPublications[0]}
+              hidden={phase === "opening"}
+              startComplete={resumeOpened}
+              onOpen={(rect) => openIssue(featuredPublications[0]!, rect)}
+              onHome={() => setPhase("hero")}
+            />
+          </Suspense>
         </motion.main>
       )}
 

@@ -4,13 +4,14 @@ import * as THREE from "three";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Publication } from "@/lib/publications";
 import { buildPages, pagesToSheetTextures } from "@/lib/pageTextures";
-import { renderPdfToCanvases } from "@/lib/pdf-renderer";
+import { loadPageImages } from "@/lib/page-images";
 import { playPageTurn, SOUND_KEY } from "@/lib/sound";
 
 const PW = 1.4;
 const PH = PW * 1.414;
 const GAP = 0.0045;
 const SEG = 36;
+const MAX_DT = 1 / 30;
 
 type Sheet = { front: THREE.Texture; back: THREE.Texture };
 
@@ -23,12 +24,23 @@ function PageSheet({ index, sheet, total, current }: { index: number; sheet: She
   const base = useMemo(() => Float32Array.from(geo.getAttribute("position").array as Float32Array), [geo]);
   const theta = useRef(index < current ? Math.PI : 0);
   const dir = useRef(1);
+  const applied = useRef(Number.NaN);
 
-  useFrame((_, dt) => {
+  useFrame((state, rawDt) => {
+    // Demand frameloop: clamp so the first frame after idle doesn't jump.
+    const dt = Math.min(rawDt, MAX_DT);
     const target = index < current ? Math.PI : 0;
     const diff = target - theta.current;
-    if (Math.abs(diff) > 0.0005) dir.current = Math.sign(diff);
-    theta.current += diff * (1 - Math.exp(-dt * 4.2));
+    if (Math.abs(diff) > 0.0005) {
+      dir.current = Math.sign(diff);
+      theta.current += diff * (1 - Math.exp(-dt * 4.2));
+      state.invalidate();
+    } else {
+      theta.current = target;
+    }
+    // Resting sheets keep their geometry: no per-frame rebuild or upload.
+    if (theta.current === applied.current) return;
+    applied.current = theta.current;
     const t = theta.current;
     const k = (Math.sin(t) * 1.1 * dir.current) / PW;
     const zUn = (total - index) * GAP;
@@ -64,13 +76,17 @@ function PageSheet({ index, sheet, total, current }: { index: number; sheet: She
 
 function Book({ sheets, current, ended }: { sheets: Sheet[]; current: number; ended: boolean }) {
   const group = useRef<THREE.Group>(null);
-  const { camera, size } = useThree();
+  const { camera, size, invalidate } = useThree();
   const intro = useRef(0);
   const S = sheets.length;
   const rightD = Math.max(0.0005, (S - current) * GAP - GAP * 0.8);
   const leftD = Math.max(0.0005, current * GAP - GAP * 0.8);
 
-  useFrame((_, dt) => {
+  // Page props don't touch three objects directly, so wake the demand loop on a turn.
+  useEffect(() => invalidate(), [current, ended, invalidate]);
+
+  useFrame((state, rawDt) => {
+    const dt = Math.min(rawDt, MAX_DT);
     intro.current = Math.min(1, intro.current + dt / 1.8);
     const e = 1 - Math.pow(1 - intro.current, 4);
     const g = group.current!;
@@ -84,6 +100,12 @@ function Book({ sheets, current, ended }: { sheets: Sheet[]; current: number; en
     const fit = (2 * PW + 0.4) / aspect / (2 * Math.tan(THREE.MathUtils.degToRad(17.5)));
     const zTarget = Math.max(4.4, fit);
     camera.position.z += (zTarget - camera.position.z) * (1 - Math.exp(-dt * 3));
+    const moving =
+      intro.current < 1 ||
+      Math.abs(targetX - g.position.x) > 1e-4 ||
+      Math.abs(ry - g.rotation.y) > 1e-4 ||
+      Math.abs(zTarget - camera.position.z) > 1e-4;
+    if (moving) state.invalidate();
   });
 
   return (
@@ -128,9 +150,12 @@ export default function Reader3D({ pub, onExit }: { pub: Publication; onExit: ()
     setPageCount(pub.pageCount);
     setLoadError(null);
     let alive = true;
-    const pagesPromise = pub.pdfUrl
-      ? renderPdfToCanvases(pub.pdfUrl)
-      : document.fonts.ready.then(() => buildPages(pub));
+    // Prefer pre-rendered images; the PDF path (pdf.js on the main thread) is a fallback.
+    const pagesPromise = pub.pageImages?.length
+      ? loadPageImages(pub.pageImages)
+      : pub.pdfUrl
+        ? import("@/lib/pdf-renderer").then((m) => m.renderPdfToCanvases(pub.pdfUrl!))
+        : document.fonts.ready.then(() => buildPages(pub));
     pagesPromise
       .then((pages) => {
         if (!alive) return;
@@ -143,6 +168,16 @@ export default function Reader3D({ pub, onExit }: { pub: Publication; onExit: ()
       });
     return () => { alive = false; };
   }, [pub]);
+
+  // Release GPU memory for page textures when they're replaced or the reader closes.
+  useEffect(
+    () => () =>
+      sheets?.forEach((s) => {
+        s.front.dispose();
+        s.back.dispose();
+      }),
+    [sheets],
+  );
 
   const go = useCallback(
     (d: number) => {
@@ -204,7 +239,14 @@ export default function Reader3D({ pub, onExit }: { pub: Publication; onExit: ()
       }}
     >
       {sheets ? (
-        <Canvas shadows dpr={[1, 2]} camera={{ position: [0, 0, 6], fov: 35 }} gl={{ antialias: true }}>
+        // Render on demand: idle pages cost nothing; turns and the intro request frames.
+        <Canvas
+          shadows
+          frameloop="demand"
+          dpr={[1, 1.75]}
+          camera={{ position: [0, 0, 6], fov: 35 }}
+          gl={{ antialias: true, powerPreference: "high-performance" }}
+        >
           <ambientLight intensity={0.55} />
           <spotLight position={[1.5, 3, 5]} angle={0.6} penumbra={0.8} intensity={60} castShadow shadow-mapSize={[1024, 1024]} />
           <directionalLight position={[-3, 2, 4]} intensity={0.6} />

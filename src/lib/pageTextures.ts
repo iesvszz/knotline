@@ -44,7 +44,9 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, x: number, y: number,
 const LOREM =
   "Across the world's sea lanes, the quiet arithmetic of friction, fuel and time decides the fortunes of fleets. Operators who measure precisely gain an edge that compounds voyage after voyage. Our analysts spent the season aboard vessels, in dry docks and on terminal floors, collecting the observations that rarely make it into a spreadsheet. What emerges is a picture of an industry in transition, balancing regulatory pressure against commercial reality, and finding that the two are more aligned than they first appear. The data suggests that incremental improvements, consistently applied, outperform dramatic interventions. Crews remain the decisive variable, and technology is only as good as the routines that surround it. ";
 
-function toTex(c: HTMLCanvasElement, mirror = false) {
+type PageSource = HTMLCanvasElement | HTMLImageElement;
+
+function toTex(c: PageSource, mirror = false) {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
@@ -146,7 +148,7 @@ export async function buildPages(pub: Publication) {
   return pages;
 }
 
-export function pagesToSheetTextures(pages: HTMLCanvasElement[]) {
+export function pagesToSheetTextures(pages: PageSource[]) {
   const sheets: { front: THREE.Texture; back: THREE.Texture }[] = [];
   for (let i = 0; i < pages.length; i += 2) {
     sheets.push({ front: toTex(pages[i]!), back: toTex(pages[i + 1] ?? pages[i]!, true) });
